@@ -22,21 +22,15 @@ jobs:
           MAIN_FILE=$(find . -path "*/com/vynzo/social/MainActivity.kt" | head -n 1)
           python3 -c '
           import sys
-          path = sys.argv[1]
+          path = sys.argv
           with open(path, "r") as f:
               lines = f.readlines()
 
           content = "".join(lines)
-          imports = []
-          if "import okhttp3.Request" not in content:
-              imports.append("import okhttp3.Request\n")
           if "import androidx.compose.foundation.layout.Spacer" not in content:
-              imports.append("import androidx.compose.foundation.layout.Spacer\n")
-
-          if imports:
               for i, line in enumerate(lines):
                   if line.startswith("package "):
-                      lines.insert(i + 1, "".join(imports))
+                      lines.insert(i + 1, "import androidx.compose.foundation.layout.Spacer\n")
                       break
 
           for i in range(max(0, 290), min(len(lines), 305)):
