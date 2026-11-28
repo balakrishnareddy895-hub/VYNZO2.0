@@ -22,11 +22,10 @@ jobs:
           MAIN_FILE=$(find . -path "*/com/vynzo/social/MainActivity.kt" | head -n 1)
           python3 -c '
           import sys
-          path = sys.argv[1]
+          path = sys.argv
           with open(path, "r") as f:
               lines = f.readlines()
 
-          # 1. Add missing Request and Spacer imports right after the package declaration
           imports = [
               "import okhttp3.Request\n",
               "import androidx.compose.foundation.layout.Spacer\n"
@@ -36,7 +35,6 @@ jobs:
                   lines.insert(i + 1, "".join(imports))
                   break
 
-          # 2. Fix missing closing parenthesis around line 299
           for i in range(max(0, 290), min(len(lines), 305)):
               if "color =" in lines[i] or "fontSize =" in lines[i]:
                   if i > 0 and ")" not in lines[i-1] and lines[i-1].strip().endswith(","):
@@ -52,9 +50,16 @@ jobs:
           GRADLE_FILE=$(find . -path "*/app/build.gradle*" | head -n 1)
           cat << 'EOF' >> "$GRADLE_FILE"
 
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
           tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
               }
           }
           EOF
